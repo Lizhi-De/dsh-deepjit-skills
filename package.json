@@ -1,0 +1,10 @@
+{
+  "name": "@lizhi-de/dsh-deepjit-skills",
+  "version": "0.1.0",
+  "description": "JIT-compiled agent skills from fly3366/DeepJIT — auto-published from DSH. Install: dsh plugin add github:Lizhi-De/dsh-deepjit-skills",
+  "keywords": ["dsh-plugin", "dsh-skill", "deepjit", "agent-workflow"],
+  "license": "MIT",
+  "dsh": {
+    "skills": "./skills"
+  }
+}

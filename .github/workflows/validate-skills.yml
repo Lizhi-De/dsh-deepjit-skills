@@ -1,0 +1,36 @@
+name: Validate Skills
+
+on:
+  push:
+    paths: ['skills/**']
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate skill structure
+        run: |
+          echo "Checking skills..."
+          for dir in skills/*/; do
+            skill=$(basename "$dir")
+            if [ -f "$dir/SKILL.md" ]; then
+              echo "  [OK] $skill"
+            else
+              echo "  [FAIL] $skill — missing SKILL.md"
+              exit 1
+            fi
+          done
+          echo "All skills valid."
+      - name: Update registry
+        run: |
+          ls -d skills/*/ 2>/dev/null | xargs -I{} basename {} > registry.txt
+          echo "Registry updated: $(cat registry.txt | wc -l) skills"
+      - name: Commit registry
+        run: |
+          git config user.name "DeepJIT Bot"
+          git config user.email "bot@deepjit.local"
+          git add registry.txt
+          git diff --staged --quiet || git commit -m "ci: update skill registry"
+          git push || true

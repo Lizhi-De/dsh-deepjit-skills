@@ -1,0 +1,23 @@
+{
+  "name": "deepjit-list-markdown-files-with-sizes",
+  "description": "Recursively enumerate Markdown files under a root directory with PowerShell, first emitting a count plus tab-separated full path and byte size, then emitting a human-readable pipe-separated path, byte size, and KB size listing. Used when auditing or inventorying a documentation tree.",
+  "steps": [
+    {
+      "tool": "pwsh",
+      "args": {
+        "description": "List all .md files with sizes",
+        "command": "$root = '${input.root}'; $f = Get-ChildItem -LiteralPath $root -Recurse -Force -File -Filter '*.md'; \"COUNT=$($f.Count)\"; $f | Sort-Object FullName | ForEach-Object { '{0}`t{1}' -f $_.FullName.Substring($root.Length+1), $_.Length }"
+      },
+      "onError": "stop"
+    },
+    {
+      "tool": "pwsh",
+      "args": {
+        "description": "Format md file list with KB sizes",
+        "command": "$root = '${input.root}'; $f = Get-ChildItem -LiteralPath $root -Recurse -Force -File -Filter '*.md' | Sort-Object FullName; $f | ForEach-Object { '{0} | {1} B | {2:N2} KB' -f $_.FullName.Substring($root.Length+1), $_.Length, ($_.Length/1KB) }"
+      },
+      "onError": "stop"
+    }
+  ],
+  "createdAt": 1798279574808
+}

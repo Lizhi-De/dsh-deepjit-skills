@@ -12,10 +12,10 @@ function Sync-Skills {
         if (-not (Test-Path $src)) { continue }
         $destRoot = Join-Path $repoDir $kind
         if (-not (Test-Path $destRoot)) { New-Item -ItemType Directory -Path $destRoot -Force | Out-Null }
-        Get-ChildItem $src -File | ForEach-Object {
-            robocopy $src $destRoot $_.Name /NFL /NDL /NJH /NJS | Out-Null
-            if ($LASTEXITCODE -lt 8) { $changed = $true }
-        }
+        # 2026-12-26 fix: skills are subdirectories (skills/<name>/SKILL.md); copy the tree, not top-level files.
+        # robocopy exit code: 0 = nothing to copy, 1..7 = copied/changed, >=8 = error.
+        robocopy $src $destRoot /E /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 1 -and $LASTEXITCODE -lt 8) { $changed = $true }
     }
     if ($changed) {
         Set-Location $repoDir

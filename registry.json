@@ -32,6 +32,13 @@
     },
     {
       "type": "skill",
+      "name": "deepjit-sync-selftest",
+      "path": "skills/deepjit-sync-selftest/SKILL.md",
+      "bytes": 159,
+      "sha256": "b48b6dfaa866de88db3dca2d321dda34bd0a526f2ace42c6704031931092dd75"
+    },
+    {
+      "type": "skill",
       "name": "github-first",
       "path": "skills/github-first/SKILL.md",
       "bytes": 2686,

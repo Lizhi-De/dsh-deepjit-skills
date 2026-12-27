@@ -3,10 +3,11 @@
 All notable changes to `dsh-deepjit-skills` are documented here.
 Format follows Keep a Changelog; versions follow semver.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-27
 
 ### Added
 - `sync-api.ps1`: GitHub REST API outbox mode for unreliable/blocked `github.com:443` git transport. It stages generated artifacts in an isolated directory, regenerates and validates the registry locally, creates blobs/tree/commit via `gh api`, opens only an `autosync/*` Pull Request, skips while one is open, and deletes a just-created remote branch if PR creation fails.
+- `scripts/inbound-deploy.ps1`: verify/stage a GitHub Release by default (download, provenance attestation for tarball and SBOM, SHA256SUMS, safe tar extraction, artifact validator). `-Apply -Destination` backs up an existing destination before switching; it never restarts DSH.
 
 ### Fixed
 - Git outbox cleanup no longer treats `git worktree remove --quiet` as fatal, and `gh` receives Git for Windows on `PATH` under Task Scheduler.

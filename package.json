@@ -1,6 +1,6 @@
 {
   "name": "@lizhi-de/dsh-deepjit-skills",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "JIT-compiled agent skills from fly3366/DeepJIT — reviewed, versioned releases for DSH",
   "keywords": ["dsh-plugin", "dsh-skill", "deepjit", "agent-workflow"],
   "license": "MIT",

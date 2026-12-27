@@ -28,6 +28,7 @@ function Write-Log([string]$msg) {
 function Invoke-GhApi {
   param([string]$Method = 'GET', [string]$Path, $Body = $null)
   $args = @('api', '--method', $Method, $Path)
+  $attempts = if ($Method -eq 'GET') { 4 } else { 1 }
   $tmp = $null
   if ($null -ne $Body) {
     $tmp = Join-Path $SyncTmp ('api-' + [guid]::NewGuid().ToString('N') + '.json')
@@ -35,9 +36,14 @@ function Invoke-GhApi {
     $args += @('--input', $tmp)
   }
   try {
-    $out = @(& $Gh @args 2>&1)
-    if ($LASTEXITCODE -ne 0) { throw ("gh api {0} {1} failed ({2}): {3}" -f $Method, $Path, $LASTEXITCODE, ($out -join ' ')) }
-    return (($out -join "`n") | ConvertFrom-Json)
+    for ($attempt = 1; $attempt -le $attempts; $attempt++) {
+      $out = @(& $Gh @args 2>&1)
+      if ($LASTEXITCODE -eq 0) { return (($out -join "`n") | ConvertFrom-Json) }
+      $msg = ($out -join ' ')
+      $transient = $msg -match 'TLS handshake timeout|i/o timeout|connection reset|Client\.Timeout|net/http: request canceled|HTTP 429|HTTP 502|HTTP 503|HTTP 504'
+      if (-not $transient -or $attempt -ge $attempts) { throw ("gh api {0} {1} failed ({2}) after {3} attempt(s): {4}" -f $Method, $Path, $LASTEXITCODE, $attempt, $msg) }
+      Start-Sleep -Seconds (2 * $attempt)
+    }
   } finally { if ($tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } }
 }
 
@@ -62,9 +68,9 @@ function Get-GitBlobSha([byte[]]$bytes) {
 }
 
 function Invoke-Sync {
-  $openJson = @(& $Gh pr list -R $RepoSlug --state open --json headRefName --jq '.[].headRefName' 2>$null)
-  if ($LASTEXITCODE -ne 0) { throw "gh pr list failed ($LASTEXITCODE); check gh auth status" }
-  if ($openJson | Where-Object { $_ -like 'autosync/*' }) { Write-Log 'skip: an autosync/* PR is already open'; return }
+  # REST only (no GraphQL): transient TLS failures on one request get bounded backoff for GET calls.
+  $openPrs = @(Invoke-GhApi -Path "repos/$RepoSlug/pulls?state=open&per_page=100")
+  if ($openPrs | Where-Object { $_.head.ref -like 'autosync/*' }) { Write-Log 'skip: an autosync/* PR is already open'; return }
 
   $ref = Invoke-GhApi -Path "repos/$RepoSlug/git/ref/heads/main"
   $mainSha = $ref.object.sha

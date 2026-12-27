@@ -18,6 +18,20 @@
     },
     {
       "type": "skill",
+      "name": "deepjit-deepjit-config-tune-verify",
+      "path": "skills/deepjit-deepjit-config-tune-verify/SKILL.md",
+      "bytes": 5249,
+      "sha256": "1b83d1f06187e54417de52e4d3c839cc95fe118949c981353772a3ca8a959a5b"
+    },
+    {
+      "type": "skill",
+      "name": "deepjit-deepjit-headless-tuning",
+      "path": "skills/deepjit-deepjit-headless-tuning/SKILL.md",
+      "bytes": 4037,
+      "sha256": "c3c910375ca60088afec996f1be41e3cd935ce3ebdb22a81751ac64bdaa536c9"
+    },
+    {
+      "type": "skill",
       "name": "deepjit-deepjit-threshold-verify",
       "path": "skills/deepjit-deepjit-threshold-verify/SKILL.md",
       "bytes": 5547,

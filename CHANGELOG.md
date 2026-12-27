@@ -3,7 +3,7 @@
 All notable changes to `dsh-deepjit-skills` are documented here.
 Format follows Keep a Changelog; versions follow semver.
 
-## [Unreleased]
+## [0.2.2] - 2026-12-27
 
 ### Fixed
 - API outbox now builds its validation snapshot directly from immutable files at the same remote `main` SHA (package metadata, validator scripts and hand-authored skill) instead of reading the mutable local checkout. This removes git-network dependence from the runtime path and prevents local release edits from leaking into an autosync PR.

@@ -5,6 +5,12 @@ Format follows Keep a Changelog; versions follow semver.
 
 ## [Unreleased]
 
+### Added
+- `sync-api.ps1`: GitHub REST API outbox mode for unreliable/blocked `github.com:443` git transport. It stages generated artifacts in an isolated directory, regenerates and validates the registry locally, creates blobs/tree/commit via `gh api`, opens only an `autosync/*` Pull Request, skips while one is open, and deletes a just-created remote branch if PR creation fails.
+
+### Fixed
+- Git outbox cleanup no longer treats `git worktree remove --quiet` as fatal, and `gh` receives Git for Windows on `PATH` under Task Scheduler.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

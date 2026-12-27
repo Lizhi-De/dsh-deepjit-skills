@@ -17,6 +17,8 @@ $LogDir     = 'D:\Codex\logs'
 $LogFile    = Join-Path $LogDir 'deepjit-sync.log'
 $SyncTmp    = 'D:\Codex\tmp\deepjit-sync'
 $env:GIT_TERMINAL_PROMPT = '0'
+# gh shells out to git for repo/branch detection; Task Scheduler does not inherit our session PATH.
+$env:PATH = (Split-Path -Parent $Git) + ';' + $env:PATH
 foreach ($d in @($LogDir, $SyncTmp)) { if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
 
 function Write-Log([string]$msg) {
@@ -124,9 +126,9 @@ Review the diff, wait for the ``validate`` check, then merge or close. This bot 
     Write-Log ("PR created: " + ($prUrl -join ' '))
   } finally {
     if ($created) {
-      & $Git -C $RepoDir worktree remove --force $wt --quiet 2>$null
-      & $Git -C $RepoDir branch -D $branch --quiet 2>$null
-      & $Git -C $RepoDir worktree prune --quiet 2>$null
+      try { & $Git -C $RepoDir worktree remove --force $wt 2>$null | Out-Null } catch { }
+      try { & $Git -C $RepoDir branch -D $branch 2>$null | Out-Null } catch { }
+      try { & $Git -C $RepoDir worktree prune 2>$null | Out-Null } catch { }
     }
   }
 }

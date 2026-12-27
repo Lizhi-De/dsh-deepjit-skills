@@ -69,6 +69,13 @@ function Invoke-Sync {
 
   $ref = Invoke-GhApi -Path "repos/$RepoSlug/git/ref/heads/main"
   $mainSha = $ref.object.sha
+  # Preflight: stage only from a clean checkout exactly at remote main. This prevents a local
+  # edit (for example a release version bump) from producing a registry for a different base.
+  $dirty = @(& $Git -C $RepoDir status --porcelain 2>$null)
+  if ($LASTEXITCODE -ne 0) { throw "git status failed ($LASTEXITCODE) for $RepoDir" }
+  if ($dirty.Count -gt 0) { Write-Log 'skip: local repo has uncommitted changes; refusing to stage from a dirty checkout'; return }
+  $localHead = (& $Git -C $RepoDir rev-parse HEAD 2>$null).Trim()
+  if ($LASTEXITCODE -ne 0 -or $localHead -ne $mainSha) { Write-Log "skip: local HEAD $localHead is not remote main $mainSha; fast-forward the local repo first"; return }
   $mainCommit = Invoke-GhApi -Path "repos/$RepoSlug/git/commits/$mainSha"
   $baseTreeSha = $mainCommit.tree.sha
   $remoteTree = Invoke-GhApi -Path "repos/$RepoSlug/git/trees/$baseTreeSha`?recursive=1"

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "packageVersion": "0.2.0",
+  "artifacts": [
+    {
+      "type": "flow",
+      "name": "deepjit-list-markdown-files-with-sizes",
+      "path": "flows/deepjit-list-markdown-files-with-sizes.json",
+      "bytes": 1209,
+      "sha256": "2907fdb3efed379715e7eb023aec2bd372f25f1a690143356220c30a5c03f594"
+    },
+    {
+      "type": "skill",
+      "name": "deepjit-deepjit-compile-verify",
+      "path": "skills/deepjit-deepjit-compile-verify/SKILL.md",
+      "bytes": 4571,
+      "sha256": "c19a156d4317fe03fb5961e9c01f4dbf3bed7ae2eb2bb4b0f088da73b84063a0"
+    },
+    {
+      "type": "skill",
+      "name": "deepjit-deepjit-threshold-verify",
+      "path": "skills/deepjit-deepjit-threshold-verify/SKILL.md",
+      "bytes": 5547,
+      "sha256": "2ea45d26e7ff01bf96df8890d6dbc91a186bab2261c0f932cdfdc23df0333f71"
+    },
+    {
+      "type": "skill",
+      "name": "deepjit-list-files",
+      "path": "skills/deepjit-list-files/SKILL.md",
+      "bytes": 885,
+      "sha256": "015a89ef975e8f92b79ad92c02c05aa1c0ac97f4cc3a5dc5baa7c1bebc0e5210"
+    },
+    {
+      "type": "skill",
+      "name": "github-first",
+      "path": "skills/github-first/SKILL.md",
+      "bytes": 2686,
+      "sha256": "7f080a144562d974d9087474d3b393e680d3ca048de090cf99cbcfcf0f52ce5d"
+    }
+  ]
+}

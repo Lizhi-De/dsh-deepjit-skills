@@ -1,0 +1,14 @@
+# Secrets and local runtime data must never enter this repository.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+.credentials*
+credentials*.json
+secrets*.json
+tmp/
+dist/
+node_modules/
+*.log

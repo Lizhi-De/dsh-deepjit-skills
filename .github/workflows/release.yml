@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+# Least privilege at workflow level; only the release job gets write scopes.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: build-attested-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write       # create GitHub Release
+      id-token: write       # OIDC for Sigstore signing
+      attestations: write   # write build provenance attestation
+      artifact-metadata: write
+    steps:
+      # actions/checkout v4 and actions/attest-build-provenance v3, commits resolved 2026-12-27.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate tag == package version
+        shell: bash
+        run: |
+          set -euo pipefail
+          PKG="$(node -p "require('./package.json').version")"
+          test "v${PKG}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v${PKG}"; exit 1; }
+      - name: Validate artifacts and registry
+        run: node scripts/validate-artifacts.cjs
+      - name: Build deterministic bundle, SBOM and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          PREFIX="dsh-deepjit-skills-${GITHUB_REF_NAME}"
+          git archive --format=tar.gz --prefix="${PREFIX}/" -o "dist/${PREFIX}.tar.gz" HEAD
+          node scripts/build-sbom.cjs dist/sbom.cdx.json
+          (cd dist && sha256sum "${PREFIX}.tar.gz" sbom.cdx.json > SHA256SUMS)
+          cp registry.json CHANGELOG.md LICENSE dist/
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: |
+            dist/dsh-deepjit-skills-${{ github.ref_name }}.tar.gz
+            dist/sbom.cdx.json
+            dist/SHA256SUMS
+      - name: Publish GitHub Release (not a draft)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" dist/* --verify-tag --title "dsh-deepjit-skills ${GITHUB_REF_NAME}" --generate-notes
+      - name: Release summary
+        if: always()
+        run: echo "Tag ${GITHUB_REF_NAME}; verify assets with gh attestation verify --repo ${GITHUB_REPOSITORY}" >> "$GITHUB_STEP_SUMMARY"

@@ -7,6 +7,7 @@ Format follows Keep a Changelog; versions follow semver.
 
 ### Fixed
 - API outbox now builds its validation snapshot directly from immutable files at the same remote `main` SHA (package metadata, validator scripts and hand-authored skill) instead of reading the mutable local checkout. This removes git-network dependence from the runtime path and prevents local release edits from leaking into an autosync PR.
+- API outbox now uses REST instead of GraphQL to check open PRs; idempotent GET calls retry transient TLS/timeouts with bounded backoff. Non-idempotent writes are never blindly retried.
 
 ## [0.2.1] - 2026-12-27
 

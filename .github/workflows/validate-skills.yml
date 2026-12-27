@@ -7,6 +7,7 @@ on:
       - 'flows/**'
       - 'scripts/**'
       - 'registry.json'
+      - 'sync.ps1'
       - 'package.json'
       - 'CHANGELOG.md'
       - 'LICENSE'

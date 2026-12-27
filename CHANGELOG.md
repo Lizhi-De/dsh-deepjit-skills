@@ -3,6 +3,11 @@
 All notable changes to `dsh-deepjit-skills` are documented here.
 Format follows Keep a Changelog; versions follow semver.
 
+## [Unreleased]
+
+### Fixed
+- API outbox preflight now refuses to stage from a dirty local checkout or when local `HEAD` differs from remote `main`, preventing registry/base races during local release edits.
+
 ## [0.2.1] - 2026-12-27
 
 ### Added

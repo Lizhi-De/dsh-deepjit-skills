@@ -25,7 +25,7 @@ jobs:
       artifact-metadata: write
     steps:
       # actions/checkout v4 and actions/attest-build-provenance v3, commits resolved 2026-12-27.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Validate tag == package version
@@ -47,7 +47,7 @@ jobs:
           (cd dist && sha256sum "${PREFIX}.tar.gz" sbom.cdx.json > SHA256SUMS)
           cp registry.json CHANGELOG.md LICENSE dist/
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/dsh-deepjit-skills-${{ github.ref_name }}.tar.gz

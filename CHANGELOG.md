@@ -6,7 +6,7 @@ Format follows Keep a Changelog; versions follow semver.
 ## [Unreleased]
 
 ### Fixed
-- API outbox preflight now refuses to stage from a dirty local checkout or when local `HEAD` differs from remote `main`, preventing registry/base races during local release edits.
+- API outbox now builds its validation snapshot directly from immutable files at the same remote `main` SHA (package metadata, validator scripts and hand-authored skill) instead of reading the mutable local checkout. This removes git-network dependence from the runtime path and prevents local release edits from leaking into an autosync PR.
 
 ## [0.2.1] - 2026-12-27
 

@@ -9,7 +9,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $RepoSlug   = 'Lizhi-De/dsh-deepjit-skills'
-$RepoDir    = 'D:\Codex\dsh-deepjit-skills'
 $DeepJitDir = Join-Path $env:USERPROFILE '.dsh\deepjit'
 $Git        = 'D:\Codex\tools\Git\cmd\git.exe'
 $Gh         = 'C:\Program Files\GitHub CLI\gh.exe'
@@ -69,13 +68,6 @@ function Invoke-Sync {
 
   $ref = Invoke-GhApi -Path "repos/$RepoSlug/git/ref/heads/main"
   $mainSha = $ref.object.sha
-  # Preflight: stage only from a clean checkout exactly at remote main. This prevents a local
-  # edit (for example a release version bump) from producing a registry for a different base.
-  $dirty = @(& $Git -C $RepoDir status --porcelain 2>$null)
-  if ($LASTEXITCODE -ne 0) { throw "git status failed ($LASTEXITCODE) for $RepoDir" }
-  if ($dirty.Count -gt 0) { Write-Log 'skip: local repo has uncommitted changes; refusing to stage from a dirty checkout'; return }
-  $localHead = (& $Git -C $RepoDir rev-parse HEAD 2>$null).Trim()
-  if ($LASTEXITCODE -ne 0 -or $localHead -ne $mainSha) { Write-Log "skip: local HEAD $localHead is not remote main $mainSha; fast-forward the local repo first"; return }
   $mainCommit = Invoke-GhApi -Path "repos/$RepoSlug/git/commits/$mainSha"
   $baseTreeSha = $mainCommit.tree.sha
   $remoteTree = Invoke-GhApi -Path "repos/$RepoSlug/git/trees/$baseTreeSha`?recursive=1"
@@ -87,11 +79,19 @@ function Invoke-Sync {
   $branch = "autosync/$stamp"
   $remoteBranchCreated = $false
   try {
-    foreach ($d in @('scripts', 'skills', 'flows')) { New-Item -ItemType Directory -Path (Join-Path $stage $d) -Force | Out-Null }
-    foreach ($f in @('package.json', 'LICENSE', 'CHANGELOG.md')) { Copy-Item -LiteralPath (Join-Path $RepoDir $f) -Destination (Join-Path $stage $f) -Force }
-    Get-ChildItem -LiteralPath (Join-Path $RepoDir 'scripts') -File -Filter '*.cjs' | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $stage 'scripts') -Force }
-    $hand = Join-Path $RepoDir 'skills\github-first'
-    if (Test-Path -LiteralPath $hand) { Copy-Item -LiteralPath $hand -Destination (Join-Path $stage 'skills\github-first') -Recurse -Force }
+    New-Item -ItemType Directory -Path (Join-Path $stage 'flows') -Force | Out-Null
+    # Build the validation snapshot from immutable files at the SAME remote main SHA.
+    # Never read the mutable local checkout: a local edit during a release bump must not leak into a registry.
+    $baseFiles = @('package.json', 'LICENSE', 'CHANGELOG.md', 'scripts/build-registry.cjs', 'scripts/build-sbom.cjs', 'scripts/validate-artifacts.cjs', 'skills/github-first/SKILL.md')
+    foreach ($rel in $baseFiles) {
+      $blob = Invoke-GhApi -Path "repos/$RepoSlug/contents/$rel`?ref=$mainSha"
+      $b64 = ((@($blob.content) -join '') -replace '\s', '')
+      $bytes = [Convert]::FromBase64String($b64)
+      $dst = Join-Path $stage ($rel.Replace('/', '\'))
+      $dstParent = Split-Path -Parent $dst
+      if (-not (Test-Path -LiteralPath $dstParent)) { New-Item -ItemType Directory -Path $dstParent -Force | Out-Null }
+      [IO.File]::WriteAllBytes($dst, $bytes)
+    }
 
     $skillCount = 0; $flowCount = 0
     $srcSkills = Join-Path $DeepJitDir 'skills'
